@@ -45,6 +45,21 @@
 #define BOOT_ID "/proc/sys/kernel/random/boot_id"
 /* one CAPTURE's window, for a touch; the operation goes on until a result or a cancel (CANCEL ends a window at once) */
 #define CAPTURE_MS 30000
+
+/*
+ * The blocking calls (WAIT, CAPTURE, PRESENCE) end at a signal; the kernel restarts them itself after the freezer's at
+ * a suspend, and EINTR after a handler's without SA_RESTART is the same call again (the operation goes on)
+ */
+static int
+wait_ioctl (int fd, unsigned long req, void *arg)
+{
+  int ret;
+
+  do
+    ret = ioctl (fd, req, arg);
+  while (ret != 0 && errno == EINTR);
+  return ret;
+}
 /* the SEP's bring-up after a boot: the sensor and the calibration */
 #define READY_WAIT_MS 60000
 /* the SEP's enrolment progress runs 0 to 255 (6 used images on this sensor): libfprint's stages */
@@ -436,7 +451,7 @@ session_prepare (FpiDeviceAppleSep *self, guint32 uid, gboolean create, GError *
   gboolean made_bag;
   guint32 wait_ms = READY_WAIT_MS;
 
-  if (self->version >= 4 && ioctl (self->fd, APPLE_SEP_BIO_WAIT, &wait_ms) != 0)
+  if (self->version >= 4 && wait_ioctl (self->fd, APPLE_SEP_BIO_WAIT, &wait_ms) != 0)
     {
       *error = errno == ENODEV ? fpi_device_error_new_msg (FP_DEVICE_ERROR_NOT_OPEN, "the SEP's bring-up stopped") :
                                  sep_error ("WAIT for the SEP's bring-up");
@@ -693,7 +708,7 @@ capture_thread (GTask *task, gpointer source, gpointer data, GCancellable *cance
   FpiDeviceAppleSep *self = FPI_DEVICE_APPLE_SEP (source);
   struct apple_sep_bio_capture c = { .timeout_ms = CAPTURE_MS };
 
-  if (ioctl (self->fd, APPLE_SEP_BIO_CAPTURE, &c) != 0)
+  if (wait_ioctl (self->fd, APPLE_SEP_BIO_CAPTURE, &c) != 0)
     {
       g_task_return_error (task, sep_error ("CAPTURE"));
       return;
@@ -1020,7 +1035,7 @@ presence_thread (GTask *task, gpointer source, gpointer data, GCancellable *canc
   do
     {
       c = (struct apple_sep_bio_capture) { .timeout_ms = CAPTURE_MS };
-      if (ioctl (self->fd, APPLE_SEP_BIO_PRESENCE, &c) != 0)
+      if (wait_ioctl (self->fd, APPLE_SEP_BIO_PRESENCE, &c) != 0)
         {
           if (errno == ENOTTY)
             g_task_return_new_error (task, FP_DEVICE_ERROR, FP_DEVICE_ERROR_NOT_SUPPORTED, "PRESENCE: not in this kernel");

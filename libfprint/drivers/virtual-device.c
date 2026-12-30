@@ -801,4 +801,6 @@ fpi_device_virtual_device_class_init (FpDeviceVirtualDeviceClass *klass)
     }
 
   fpi_device_class_auto_initialize_features (dev_class);
+  if (g_getenv ("FP_VIRTUAL_DEVICE_POWER_BUTTON"))
+    dev_class->features |= FP_DEVICE_FEATURE_POWER_BUTTON;
 }

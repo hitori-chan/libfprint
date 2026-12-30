@@ -1303,6 +1303,8 @@ fpi_device_apple_sep_class_init (FpiDeviceAppleSepClass *klass)
   dev_class->cancel = apple_sep_cancel;
 
   fpi_device_class_auto_initialize_features (dev_class);
+  /* the Touch ID button is the power key */
+  dev_class->features |= FP_DEVICE_FEATURE_POWER_BUTTON;
 
   /*
    * password-accepted (gchar *username) -> gboolean: the host has accepted the user's password. An action signal,

@@ -60,6 +60,7 @@ typedef enum {
  * @FP_DEVICE_FEATURE_DUPLICATES_CHECK: Natively supports duplicates detection
  * @FP_DEVICE_FEATURE_ALWAYS_ON: Whether the device can run continuously
  * @FP_DEVICE_FEATURE_UPDATE_PRINT: Supports updating an existing print record using new scans
+ * @FP_DEVICE_FEATURE_POWER_BUTTON: The sensor is in the machine's power button, so a finger on it may press it
  */
 typedef enum /*< flags >*/ {
   FP_DEVICE_FEATURE_NONE = 0,
@@ -73,6 +74,7 @@ typedef enum /*< flags >*/ {
   FP_DEVICE_FEATURE_DUPLICATES_CHECK = 1 << 7,
   FP_DEVICE_FEATURE_ALWAYS_ON = 1 << 8,
   FP_DEVICE_FEATURE_UPDATE_PRINT = 1 << 9,
+  FP_DEVICE_FEATURE_POWER_BUTTON = 1 << 10,
 } FpDeviceFeature;
 
 /**
